@@ -5,12 +5,15 @@
   "description": "免费在线视频搜索与观看平台（Next.js 重构版）",
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "dev": "next dev -p 8080",
     "build": "next build",
-    "start": "next start -p 8080",
+    "build:worker": "opennextjs-cloudflare build",
+    "deploy:worker": "opennextjs-cloudflare deploy",
+    "dev": "next dev -p 8080",
     "lint": "eslint src",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "preview:worker": "opennextjs-cloudflare preview",
+    "start": "next start -p 8080",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.59.0",
@@ -21,13 +24,14 @@
     "hls.js": "^1.5.17",
     "mpegts.js": "^1.8.2",
     "mux.js": "^6.3.0",
-    "next": "^15.1.0",
+    "next": "^15.5.31",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "undici": "^6.21.1",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
@@ -37,6 +41,13 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "wrangler": "^4.160.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "workerd@1.20261217.1": true,
+    "unrs-resolver@1.12.2": true
   }
 }
