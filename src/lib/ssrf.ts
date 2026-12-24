@@ -335,6 +335,12 @@ export function installFetchSSRFProtection(): void {
   g[GLOBAL_FETCH_WRAPPED] = true;
 
   const originalFetch = globalThis.fetch;
+  // Cloudflare Workers 的 nodejs_compat 层未实现 net/tls 选项 ALPNProtocols，
+  // 自建 undici Agent 的 buildConnector 会以
+  // `ERR_OPTION_NOT_IMPLEMENTED: The options.ALPNProtocols option is not implemented` 失败。
+  // 在 workerd 下改用运行时原生 fetch（连接层由运行时承担），应用层 URL/DNS
+  // 校验仍由调用方在发请求前执行；Node 侧保持原有连接级 SSRF Agent 行为。
+  const isWorkerd = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
 
   globalThis.fetch = async function ssrfProtectedFetch(
     input: RequestInfo | URL,
@@ -343,6 +349,11 @@ export function installFetchSSRFProtection(): void {
     const ctx = ssrfStorage.getStore();
     if (!ctx || !ctx.active) {
       return originalFetch(input, init);
+    }
+
+    if (isWorkerd) {
+      const { dispatcher: _drop, ...rest } = (init ?? {}) as RequestInit & { dispatcher?: unknown };
+      return originalFetch(input, rest as RequestInit);
     }
 
     // 在受保护作用域内，如果未提供专属 dispatcher，自动注入安全专用的 Agent
